@@ -18,7 +18,7 @@ The treasure is his reward for finishing. But the journey — that was the real 
 
 **<ins>Platform:</ins>** Mobile (IOs, android).
 
-**<ins>Orientation:</ins>** (Landscape OR Portrait).
+**<ins>Orientation:</ins>** Landscape.
 
 **<ins>Camera Angle:</ins>** top-down, overhead (bird eye perspective).
 
