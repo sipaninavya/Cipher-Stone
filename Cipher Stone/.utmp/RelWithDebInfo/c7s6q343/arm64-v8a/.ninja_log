@@ -1,0 +1,12 @@
+# ninja log v5
+279	1935	8183581918641434	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	1d9f81548a9e7b9c
+1943	3133	8183581929881194	C:/Users/sipan/Cipher-Stone/Cipher Stone/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/c7s6q343/obj/arm64-v8a/libswappywrapper.so	e0a52692ef052a20
+125	7913	8183581978226631	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	97ae2aa2a3141600
+3	8224	8183581981280491	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	44043d233bd02cb1
+204	8270	8183581981564923	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	65a8a32cf9c614ac
+90	8590	8183581984181445	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	f4ada5ba3f02fe9d
+29	8901	8183581988124328	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	90aabdd7577cd874
+238	9620	8183581995301010	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	922dd675408b83cf
+170	9964	8183581998926325	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	d1c9bf1c70032bd6
+58	10190	8183582001003990	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	9c61b65a04a5a86
+10191	10572	8183582004997222	C:/Users/sipan/Cipher-Stone/Cipher Stone/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/c7s6q343/obj/arm64-v8a/libgame.so	82356f573aa5bc29
