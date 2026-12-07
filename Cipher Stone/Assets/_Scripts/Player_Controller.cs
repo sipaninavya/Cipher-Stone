@@ -24,41 +24,19 @@ public class Player_Controller : MonoBehaviour
 {
     // ------------------------------------------------------------------ Inspector
 
-    [Header("Grid & Collision")]
-    [Tooltip("The Grid that holds your tilemaps. Auto-found from the tilemaps below if left empty.")]
     [SerializeField] private Grid grid;
-
-    [Tooltip("Optional. If set, the player can only walk on cells that have a tile here.")]
     [SerializeField] private Tilemap floorTilemap;
-
-    [Tooltip("Any tile on these tilemaps blocks the player (walls, rocks...).")]
     [SerializeField] private Tilemap[] blockingTilemaps;
-
-    [Tooltip("GameObjects with a 2D collider on these layers block the player (closed doors, barriers...).")]
     [SerializeField] private LayerMask blockingLayers;
 
-    [Header("Movement")]
-    [Tooltip("Tiles per second for a normal single step.")]
     [SerializeField, Min(0.1f)] private float moveSpeed = 7f;
-
-    [Tooltip("Speed multiplier while swipe-and-hold is repeating steps.")]
     [SerializeField, Min(1f)] private float holdSpeedMultiplier = 1.3f;
-
-    [Tooltip("Minimum time the finger/key must be down before hold-repeat can begin. " +
-             "Raise this if quick flicks sometimes move two tiles.")]
     [SerializeField, Min(0f)] private float holdDelay = 0.1f;
-
-    [Tooltip("A swipe made while the player is mid-step is remembered for this long.")]
     [SerializeField, Min(0f)] private float inputBufferTime = 0.25f;
 
-    [Header("Swipe")]
-    [Tooltip("Finger travel (in inches, so it feels the same on every phone) needed to count as a swipe.")]
     [SerializeField, Min(0.01f)] private float swipeDistanceInches = 0.12f;
-
-    [Tooltip("Ignore swipes that start on top of a UI element (pause button, etc.).")]
     [SerializeField] private bool ignoreSwipesStartingOnUI = true;
 
-    [Header("Editor / Desktop Testing")]
     [SerializeField] private bool enableKeyboard = true;
     [SerializeField] private bool enableMouseSwipe = true;
 
