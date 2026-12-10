@@ -253,10 +253,10 @@ public class Enemy_Patrol : MonoBehaviour
     {
         if (!killsPlayer) return;
 
-        Player_Controller player = other.GetComponentInParent<Player_Controller>();
-        //if (player == null || player.IsDead) return;
+        Player_Controller player = GameObject.Find("Player").GetComponent<Player_Controller>();
+        if (player == null || player.IsDead) return;
 
-        //player.Die();
+        player.Die();
         paused = true; // the killer freezes so the cause of death stays visible
     }
 
