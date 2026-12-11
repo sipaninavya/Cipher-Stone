@@ -1804,7 +1804,7 @@ MonoBehaviour:
   grid: {fileID: 114741753}
   pointA: {x: 2, y: 2, z: 0}
   pointB: {x: -5, y: 2, z: 0}
-  startAtB: 1
+  startAtB: 0
   startDelay: 0
   endPause: 0.4
   moveSpeed: 2.5
