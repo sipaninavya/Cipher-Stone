@@ -175,7 +175,16 @@ public class Player_Controller : MonoBehaviour
     private bool pointerTracking;
     private Vector2 swipeAnchor;
 
+    private int keyCount;
+    public bool hasKey => keyCount > 0;
+
     // ------------------------------------------------------------------ Unity
+
+    private void Start()
+    {
+        Debug.Log(keyCount);
+        Debug.Log(hasKey);
+    }
 
     private void Awake()
     {
@@ -204,6 +213,7 @@ public class Player_Controller : MonoBehaviour
     /// </summary>
     public void SetLevel(Grid newGrid, Tilemap newFloor, Tilemap[] newBlockers)
     {
+        keyCount = 0;
         grid = newGrid;
         floorTilemap = newFloor;
         blockingTilemaps = newBlockers;
@@ -356,7 +366,7 @@ public class Player_Controller : MonoBehaviour
         if (IsBlocked(target))
         {
             ReleaseHold(); // stop repeating into a wall; a new swipe is needed
-            MoveBlocked?.Invoke(dir);
+            if (!TryUnlockDoor(target)) MoveBlocked?.Invoke(dir);
             return false;
         }
 
@@ -419,6 +429,31 @@ public class Player_Controller : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ Raw input (supports old + new Input System)
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        Debug.Log(collision.name);
+        if (collision.gameObject.tag == "Key")
+        {
+            keyCount++;
+            Destroy(collision.gameObject);
+
+            Debug.Log(keyCount);
+            Debug.Log(hasKey);
+        }
+    }
+    private bool TryUnlockDoor(Vector3Int targetCell)
+    {
+        if (keyCount <= 0) return false;
+
+        Collider2D hit = Physics2D.OverlapPoint(grid.GetCellCenterWorld(targetCell), blockingLayers);
+        if (hit == null || !hit.CompareTag("Door")) return false;
+
+        keyCount--;
+        hit.enabled = false;        // stop blocking immediately
+        Destroy(hit.gameObject);    // or play an open animation first, then destroy
+        return true;
+    }
 
     private bool ReadPointer(out Vector2 pos)
     {
