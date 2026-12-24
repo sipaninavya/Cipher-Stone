@@ -13,9 +13,17 @@ MonoBehaviour:
   m_Name: LevelDatabase
   m_EditorClassIdentifier: Assembly-CSharp::Level_Database
   levelsPerZone: 10
-  zoneNames: []
+  zoneNames:
+  - 
+  - 
   levels:
   - {fileID: 1432314733527907160, guid: 13e391debabc2104bb0b0d1082e924e6, type: 3}
   - {fileID: 7974259062041783904, guid: d9fa1ab58d0e91349a445e3f8d315469, type: 3}
   - {fileID: 2634275495993761107, guid: e35750160be1c764f86f31c8f11d059c, type: 3}
   - {fileID: 7407474329574530192, guid: 2f1b7709f1be171458828c4358df980a, type: 3}
+  - {fileID: 7779668992418096169, guid: 08f090cc4da839e4da76e545f83d3a45, type: 3}
+  - {fileID: 6124380938191337231, guid: 3a5e39d049d80a54bb96cf5eb05e33b3, type: 3}
+  - {fileID: 4643013579022624273, guid: bba5f5ce22666674a87bf8e9e94ea9ec, type: 3}
+  - {fileID: 6886266034755166303, guid: 75000345f69d37148a4105d7a5a7b706, type: 3}
+  - {fileID: 3092381720680721940, guid: c535ff40f46ac7e4eb1081eccfa403f0, type: 3}
+  - {fileID: 473895086418486958, guid: 132a926182f1e7d4ab3527fa9686a425, type: 3}
