@@ -1516,6 +1516,7 @@ MonoBehaviour:
   - {fileID: 4753748439108917804}
   playerSpawn: {fileID: 8494705895246018141}
   exitPoint: {fileID: 8796767792373392885}
+  autoFitCamera: 1
   cameraAnchor: {fileID: 0}
   cameraSize: 0
   parMoves: 20
