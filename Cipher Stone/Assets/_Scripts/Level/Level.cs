@@ -26,10 +26,13 @@ public class Level : MonoBehaviour
     [Tooltip("Empty object placed on the exit tile. The level completes when the player stops on it.")]
     [SerializeField] private Transform exitPoint;
 
-    [Header("Camera (optional)")]
-    [Tooltip("The camera is moved to this object's X/Y when the level loads.")]
+    [Header("Camera")]
+    [Tooltip("Zooms and centers the camera so the whole level fits the screen, whatever its size. " +
+             "When ticked, Camera Anchor and Camera Size below are ignored.")]
+    [SerializeField] private bool autoFitCamera = true;
+    [Tooltip("Manual mode only: the camera is moved to this object's X/Y when the level loads.")]
     [SerializeField] private Transform cameraAnchor;
-    [Tooltip("Orthographic size for this level. 0 = leave the camera as it is.")]
+    [Tooltip("Manual mode only: orthographic size for this level. 0 = leave the camera as it is.")]
     [SerializeField, Min(0f)] private float cameraSize = 0f;
 
     [Header("Scoring")]
@@ -44,9 +47,46 @@ public class Level : MonoBehaviour
     public bool HasExit => exitPoint != null && grid != null;
     public Vector3Int ExitCell => grid.WorldToCell(exitPoint.position);
 
+    public bool AutoFitCamera => autoFitCamera;
     public Transform CameraAnchor => cameraAnchor;
     public float CameraSize => cameraSize;
     public int ParMoves => parMoves;
+
+    /// <summary>
+    /// World-space rectangle covered by this level's tiles (floor + walls together).
+    /// Used to zoom and center the camera. Returns false if the tilemaps are empty.
+    /// </summary>
+    public bool TryGetWorldBounds(out Bounds bounds)
+    {
+        Bounds total = default;
+        bool has = false;
+
+        AddTilemapBounds(floorTilemap, ref total, ref has);
+        if (blockingTilemaps != null)
+        {
+            foreach (Tilemap tm in blockingTilemaps)
+                AddTilemapBounds(tm, ref total, ref has);
+        }
+
+        bounds = total;
+        return has;
+    }
+
+    private static void AddTilemapBounds(Tilemap tm, ref Bounds total, ref bool has)
+    {
+        if (tm == null) return;
+
+        tm.CompressBounds(); // shrink to the tiles that really exist (erased tiles can leave empty margins)
+        BoundsInt cells = tm.cellBounds;
+        if (cells.size.x <= 0 || cells.size.y <= 0) return;
+
+        Vector3 min = tm.CellToWorld(new Vector3Int(cells.xMin, cells.yMin, 0));
+        Vector3 max = tm.CellToWorld(new Vector3Int(cells.xMax, cells.yMax, 0));
+
+        Bounds b = new Bounds((min + max) * 0.5f, max - min);
+        if (!has) { total = b; has = true; }
+        else total.Encapsulate(b);
+    }
 
     /// <summary>
     /// The player, set by Level_Manager right after the level is created.

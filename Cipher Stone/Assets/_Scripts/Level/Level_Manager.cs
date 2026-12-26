@@ -49,6 +49,15 @@ public class Level_Manager : MonoBehaviour
 
     [SerializeField, Min(0f)] private float completeDelay = 0.5f;
 
+    [Header("Camera Fit")]
+    [Tooltip("Empty space (in tiles) kept around the level so it doesn't touch the screen edges. " +
+             "Raise it if your Restart button or HUD overlaps the level.")]
+    [SerializeField, Min(0f)] private float fitPadding = 0.5f;
+
+    [Tooltip("Smallest camera size allowed. Stops tiny levels from being zoomed in so far that tiles look huge. " +
+             "Lower number = more zoom allowed.")]
+    [SerializeField, Min(0.5f)] private float minCameraSize = 3.5f;
+
     // ------------------------------------------------------------------ Public API
 
     public event Action<int> LevelLoaded;      // level index
@@ -153,17 +162,54 @@ public class Level_Manager : MonoBehaviour
         player.TeleportToCell(level.SpawnCell);
         player.Revive();
 
-        if (mainCamera != null)
-        {
-            if (level.CameraAnchor != null)
-            {
-                Vector3 p = level.CameraAnchor.position;
-                mainCamera.transform.position = new Vector3(p.x, p.y, mainCamera.transform.position.z);
-            }
-            if (level.CameraSize > 0f) mainCamera.orthographicSize = level.CameraSize;
-        }
+        FitCamera(level);
 
         Moves = 0;
+    }
+
+    /// <summary>
+    /// Zooms and centers the camera so the whole level fits the screen.
+    /// Small level = camera zooms in (tiles and player look bigger). Big level = zooms out.
+    /// The level itself is never changed, so the distance the player walks stays exactly as designed.
+    /// </summary>
+    private void FitCamera(Level level)
+    {
+        if (mainCamera == null) return;
+
+        if (level.AutoFitCamera && level.TryGetWorldBounds(out Bounds b))
+        {
+            float halfWidth = b.extents.x + fitPadding;
+            float halfHeight = b.extents.y + fitPadding;
+
+            // Orthographic size is half the visible HEIGHT, so wide levels on narrow screens
+            // need the width converted through the screen's aspect ratio.
+            float size = Mathf.Max(halfHeight, halfWidth / mainCamera.aspect);
+            mainCamera.orthographicSize = Mathf.Max(size, minCameraSize);
+
+            mainCamera.transform.position = new Vector3(b.center.x, b.center.y, mainCamera.transform.position.z);
+            return;
+        }
+
+        // Manual mode (Auto Fit Camera unticked on the Level).
+        if (level.CameraAnchor != null)
+        {
+            Vector3 p = level.CameraAnchor.position;
+            mainCamera.transform.position = new Vector3(p.x, p.y, mainCamera.transform.position.z);
+        }
+        if (level.CameraSize > 0f) mainCamera.orthographicSize = level.CameraSize;
+    }
+
+    private int lastScreenWidth, lastScreenHeight;
+
+    private void Update()
+    {
+        // Re-fit if the screen shape changes (editor Game view resized, device rotated).
+        if (Screen.width != lastScreenWidth || Screen.height != lastScreenHeight)
+        {
+            lastScreenWidth = Screen.width;
+            lastScreenHeight = Screen.height;
+            if (CurrentLevel != null) FitCamera(CurrentLevel);
+        }
     }
 
     private void UnloadCurrent()

@@ -519,6 +519,8 @@ MonoBehaviour:
   restartDelay: 0.5
   autoAdvance: 1
   completeDelay: 0.5
+  fitPadding: 0.2
+  minCameraSize: 2
 --- !u!1 &976612835
 GameObject:
   m_ObjectHideFlags: 0
