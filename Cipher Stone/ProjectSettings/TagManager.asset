@@ -6,6 +6,8 @@ TagManager:
   tags:
   - Door
   - Key
+  - Gem
+  - Coin
   layers:
   - Default
   - TransparentFX

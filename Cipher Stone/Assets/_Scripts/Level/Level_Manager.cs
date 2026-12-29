@@ -49,6 +49,10 @@ public class Level_Manager : MonoBehaviour
 
     [SerializeField, Min(0f)] private float completeDelay = 0.5f;
 
+    [Header("Performance")]
+    [Tooltip("Frame rate for the phone. Many Android builds default to 30, which looks choppy.")]
+    [SerializeField, Min(30)] private int targetFrameRate = 60;
+
     [Header("Camera Fit")]
     [Tooltip("Empty space (in tiles) kept around the level so it doesn't touch the screen edges. " +
              "Raise it if your Restart button or HUD overlaps the level.")]
@@ -57,6 +61,10 @@ public class Level_Manager : MonoBehaviour
     [Tooltip("Smallest camera size allowed. Stops tiny levels from being zoomed in so far that tiles look huge. " +
              "Lower number = more zoom allowed.")]
     [SerializeField, Min(0.5f)] private float minCameraSize = 3.5f;
+
+    [Tooltip("Fraction of the screen height kept free at the TOP for your HUD (restart, pause, key count). " +
+             "0.1 = top 10% of the screen. The level is fitted into the remaining area below it.")]
+    [SerializeField, Range(0f, 0.4f)] private float topReserve = 0.12f;
 
     // ------------------------------------------------------------------ Public API
 
@@ -126,6 +134,9 @@ public class Level_Manager : MonoBehaviour
 
     private void Awake()
     {
+        QualitySettings.vSyncCount = 0;              // otherwise targetFrameRate is ignored
+        Application.targetFrameRate = targetFrameRate;
+
         if (mainCamera == null) mainCamera = Camera.main;
     }
 
@@ -181,12 +192,19 @@ public class Level_Manager : MonoBehaviour
             float halfWidth = b.extents.x + fitPadding;
             float halfHeight = b.extents.y + fitPadding;
 
-            // Orthographic size is half the visible HEIGHT, so wide levels on narrow screens
-            // need the width converted through the screen's aspect ratio.
-            float size = Mathf.Max(halfHeight, halfWidth / mainCamera.aspect);
-            mainCamera.orthographicSize = Mathf.Max(size, minCameraSize);
+            // Only (1 - topReserve) of the screen height is available to the level; the top strip belongs to the HUD.
+            float usable = 1f - Mathf.Clamp(topReserve, 0f, 0.4f);
 
-            mainCamera.transform.position = new Vector3(b.center.x, b.center.y, mainCamera.transform.position.z);
+            // Orthographic size is half the visible HEIGHT. Height must fit into the usable part of it,
+            // and wide levels on narrow screens need the width converted through the aspect ratio.
+            float sizeForHeight = halfHeight / usable;
+            float sizeForWidth = halfWidth / mainCamera.aspect;
+            float size = Mathf.Max(Mathf.Max(sizeForHeight, sizeForWidth), minCameraSize);
+            mainCamera.orthographicSize = size;
+
+            // Raise the camera by topReserve * size so the level sits centered in the area BELOW the HUD strip.
+            float y = b.center.y + (1f - usable) * size;
+            mainCamera.transform.position = new Vector3(b.center.x, y, mainCamera.transform.position.z);
             return;
         }
 

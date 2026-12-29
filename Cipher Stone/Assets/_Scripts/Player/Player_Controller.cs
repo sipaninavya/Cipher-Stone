@@ -178,6 +178,14 @@ public class Player_Controller : MonoBehaviour
     private int keyCount;
     public bool hasKey => keyCount > 0;
 
+    public event Action<int> KeyCountChanged;
+    public int KeyCount => keyCount;
+
+    private void SetKeyCount(int value)
+    {
+        keyCount = Mathf.Max(0, value);
+        KeyCountChanged?.Invoke(keyCount);
+    }
     // ------------------------------------------------------------------ Unity
 
     private void Start()
@@ -213,7 +221,7 @@ public class Player_Controller : MonoBehaviour
     /// </summary>
     public void SetLevel(Grid newGrid, Tilemap newFloor, Tilemap[] newBlockers)
     {
-        keyCount = 0;
+        SetKeyCount(0);
         grid = newGrid;
         floorTilemap = newFloor;
         blockingTilemaps = newBlockers;
@@ -435,7 +443,7 @@ public class Player_Controller : MonoBehaviour
         Debug.Log(collision.name);
         if (collision.gameObject.tag == "Key")
         {
-            keyCount++;
+            SetKeyCount(keyCount + 1);
             Destroy(collision.gameObject);
 
             Debug.Log(keyCount);
@@ -449,7 +457,7 @@ public class Player_Controller : MonoBehaviour
         Collider2D hit = Physics2D.OverlapPoint(grid.GetCellCenterWorld(targetCell), blockingLayers);
         if (hit == null || !hit.CompareTag("Door")) return false;
 
-        keyCount--;
+        SetKeyCount(keyCount - 1);
         hit.enabled = false;        // stop blocking immediately
         Destroy(hit.gameObject);    // or play an open animation first, then destroy
         return true;
