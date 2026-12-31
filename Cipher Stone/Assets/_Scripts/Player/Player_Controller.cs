@@ -175,6 +175,27 @@ public class Player_Controller : MonoBehaviour
     private bool pointerTracking;
     private Vector2 swipeAnchor;
 
+    private int gemCount;
+    private int coinCount;
+
+    /// <summary>Fired whenever the gem / coin count changes. Argument = new count.</summary>
+    public event Action<int> GemCountChanged;
+    public event Action<int> CoinCountChanged;
+    public int GemCount => gemCount;
+    public int CoinCount => coinCount;
+
+    private void SetGemCount(int value)
+    {
+        gemCount = Mathf.Max(0, value);
+        GemCountChanged?.Invoke(gemCount);
+    }
+
+    private void SetCoinCount(int value)
+    {
+        coinCount = Mathf.Max(0, value);
+        CoinCountChanged?.Invoke(coinCount);
+    }
+
     private int keyCount;
     public bool hasKey => keyCount > 0;
 
@@ -222,6 +243,8 @@ public class Player_Controller : MonoBehaviour
     public void SetLevel(Grid newGrid, Tilemap newFloor, Tilemap[] newBlockers)
     {
         SetKeyCount(0);
+        SetGemCount(0);   // the level is rebuilt on restart, so what was collected this attempt starts again too
+        SetCoinCount(0);
         grid = newGrid;
         floorTilemap = newFloor;
         blockingTilemaps = newBlockers;
@@ -448,6 +471,16 @@ public class Player_Controller : MonoBehaviour
 
             Debug.Log(keyCount);
             Debug.Log(hasKey);
+        }
+        if (collision.gameObject.tag == "Gem")
+        {
+            SetGemCount(gemCount + 1);
+            Destroy(collision.gameObject);
+        }
+        if (collision.gameObject.tag == "Coin")
+        {
+            SetCoinCount(coinCount + 1);
+            Destroy(collision.gameObject);
         }
     }
     private bool TryUnlockDoor(Vector3Int targetCell)
