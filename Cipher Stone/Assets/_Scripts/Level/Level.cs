@@ -98,8 +98,42 @@ public class Level : MonoBehaviour
     public void Bind(Player_Controller player) => Player = player;
 
     /// <summary>Checks the required references. Level_Manager refuses to load a level that fails this.</summary>
+    // ------------------------------------------------------------------ Collectibles
+
+    /// <summary>How many objects tagged "Gem" / "Coin" this level contains. Counted once, when the level is created.</summary>
+    public int TotalGems { get; private set; }
+    public int TotalCoins { get; private set; }
+
+    private void Awake()
+    {
+        CountCollectibles();
+    }
+
+    private void CountCollectibles()
+    {
+        TotalGems = 0;
+        TotalCoins = 0;
+
+        foreach (Transform t in GetComponentsInChildren<Transform>(true))
+        {
+            if (t.CompareTag("Gem")) TotalGems++;
+            else if (t.CompareTag("Coin")) TotalCoins++;
+        }
+    }
+
+    /// <summary>Right-click the Level component in the Inspector to check a level's totals while editing it.</summary>
+    [ContextMenu("Log Collectible Totals")]
+    private void LogCollectibleTotals()
+    {
+        CountCollectibles();
+        Debug.Log($"Level '{name}': {TotalGems} gems, {TotalCoins} coins, par {parMoves} moves.", this);
+    }
+
     public bool Validate()
     {
+        if (parMoves <= 0)
+            Debug.LogWarning($"Level '{name}': Par Moves is 0, so the moves star can never be earned on this level.", this);
+
         if (grid == null)
         {
             Debug.LogError($"Level '{name}': the Grid is not assigned.", this);

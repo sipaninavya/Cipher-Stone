@@ -29,42 +29,51 @@ public class Counter_UI : MonoBehaviour
     [SerializeField] private TMP_Text coinText;
     [SerializeField] private string coinFormat = "x {0}";
 
+    [Header("Moves (optional)")]
+    [Tooltip("Auto-found if left empty. Only needed when a Moves Text is assigned.")]
+    [SerializeField] private Level_Manager levelManager;
+
+
     private void Awake()
     {
         if (player == null) player = FindFirstObjectByType<Player_Controller>();
 
         if (player == null)
             Debug.LogError("Key_Counter_UI: no Player_Controller found in the scene.", this);
-        else if (keyText == null && gemText == null && coinText == null)
             Debug.LogWarning("Key_Counter_UI: no text is assigned, so nothing will be shown.", this);
     }
 
     private void OnEnable()
     {
-        if (player == null) return;
+        if (player != null)
+        {
+            player.KeyCountChanged += RefreshKeys;
+            player.GemCountChanged += RefreshGems;
+            player.CoinCountChanged += RefreshCoins;
 
-        player.KeyCountChanged += RefreshKeys;
-        player.GemCountChanged += RefreshGems;
-        player.CoinCountChanged += RefreshCoins;
+            // Show the current values immediately.
+            RefreshKeys(player.KeyCount);
+            RefreshGems(player.GemCount);
+            RefreshCoins(player.CoinCount);
+        }
 
-        // Show the current values immediately.
-        RefreshKeys(player.KeyCount);
-        RefreshGems(player.GemCount);
-        RefreshCoins(player.CoinCount);
     }
 
     private void OnDisable()
     {
-        if (player == null) return;
+        if (player != null)
+        {
+            player.KeyCountChanged -= RefreshKeys;
+            player.GemCountChanged -= RefreshGems;
+            player.CoinCountChanged -= RefreshCoins;
+        }
 
-        player.KeyCountChanged -= RefreshKeys;
-        player.GemCountChanged -= RefreshGems;
-        player.CoinCountChanged -= RefreshCoins;
     }
 
     private void RefreshKeys(int count) => SetText(keyText, keyFormat, count);
     private void RefreshGems(int count) => SetText(gemText, gemFormat, count);
     private void RefreshCoins(int count) => SetText(coinText, coinFormat, count);
+
 
     private static void SetText(TMP_Text label, string format, int count)
     {

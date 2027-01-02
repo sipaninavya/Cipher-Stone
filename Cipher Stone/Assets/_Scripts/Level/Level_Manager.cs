@@ -3,6 +3,23 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
+/// Everything the "Level Complete" screen needs, calculated once when the player reaches the exit.
+/// Stars: 1 = level completed, +1 = all gems and coins collected, +1 = finished within par moves.
+/// </summary>
+public struct LevelResult
+{
+    public int LevelIndex;
+    public int Moves;
+    public int ParMoves;
+    public int Gems, TotalGems;
+    public int Coins, TotalCoins;
+    public bool CollectedAll;   // earns the 2nd star
+    public bool UnderPar;       // earns the 3rd star
+    public int Stars;           // 1 to 3
+    public bool HasNextLevel;
+}
+
+/// <summary>
 /// Lives in the Game scene. Loads one level prefab at a time, hands the level's data to the player and
 /// camera, restarts the level when the player dies, and moves to the next level when the exit is reached.
 ///
@@ -29,6 +46,18 @@ public class Level_Manager : MonoBehaviour
         set { PlayerPrefs.SetInt(UnlockedKey, value); PlayerPrefs.Save(); }
     }
 
+    private const string StarsKeyPrefix = "CipherStone_Stars_";
+
+    /// <summary>Best star count (0-3) ever earned on a level. 0 = not completed yet. Use it on the level select screen.</summary>
+    public static int GetBestStars(int levelIndex) => PlayerPrefs.GetInt(StarsKeyPrefix + levelIndex, 0);
+
+    private static void SaveBestStars(int levelIndex, int stars)
+    {
+        if (stars <= GetBestStars(levelIndex)) return; // only ever improve
+        PlayerPrefs.SetInt(StarsKeyPrefix + levelIndex, stars);
+        PlayerPrefs.Save();
+    }
+
     // ------------------------------------------------------------------ Inspector
 
     [SerializeField] private Level_Database database;
@@ -44,8 +73,9 @@ public class Level_Manager : MonoBehaviour
     [Tooltip("Seconds between dying and the level restarting.")]
     [SerializeField, Min(0f)] private float restartDelay = 0.8f;
 
-    [Tooltip("Go straight to the next level after finishing one. Untick when you add a 'Level Complete' screen.")]
-    [SerializeField] private bool autoAdvance = true;
+    [Tooltip("Go straight to the next level after finishing one. KEEP THIS OFF when you use the Level Complete screen: " +
+             "its Next button moves on instead.")]
+    [SerializeField] private bool autoAdvance = false;
 
     [SerializeField, Min(0f)] private float completeDelay = 0.5f;
 
@@ -69,8 +99,9 @@ public class Level_Manager : MonoBehaviour
     // ------------------------------------------------------------------ Public API
 
     public event Action<int> LevelLoaded;      // level index
-    public event Action<int> LevelCompleted;   // level index
-    public event Action GameFinished;          // the last level was completed
+    public event Action<LevelResult> LevelCompleted;   // moves, collectibles and stars for the finished level
+    public event Action<int> MovesChanged;             // new move count (also fires with 0 when a level loads)
+    public event Action GameFinished;                  // the last level was completed
 
     public int CurrentIndex { get; private set; } = -1;
     public Level CurrentLevel { get; private set; }
@@ -176,6 +207,7 @@ public class Level_Manager : MonoBehaviour
         FitCamera(level);
 
         Moves = 0;
+        MovesChanged?.Invoke(Moves);
     }
 
     /// <summary>
@@ -243,7 +275,9 @@ public class Level_Manager : MonoBehaviour
 
     private void OnPlayerStepFinished(Vector3Int cell)
     {
+        // A "move" = one tile stepped (a swipe or each tile of a hold). Bumping a wall or unlocking a door is free.
         Moves++;
+        MovesChanged?.Invoke(Moves);
 
         if (completing || CurrentLevel == null || !CurrentLevel.HasExit || player.IsDead) return;
         if (cell == CurrentLevel.ExitCell) CompleteLevel();
@@ -254,13 +288,42 @@ public class Level_Manager : MonoBehaviour
         completing = true;
         player.SetInputEnabled(false);
 
+        LevelResult result = BuildResult();
+
         int highestIndex = Mathf.Max(0, database.LevelCount - 1);
         int unlock = Mathf.Min(CurrentIndex + 1, highestIndex);
         if (unlock > UnlockedLevel) UnlockedLevel = unlock;
 
-        LevelCompleted?.Invoke(CurrentIndex);
+        SaveBestStars(CurrentIndex, result.Stars);
+
+        LevelCompleted?.Invoke(result);
 
         if (autoAdvance) StartCoroutine(AdvanceAfterDelay());
+    }
+
+    /// <summary>Works out the stars: 1 for finishing, +1 for everything collected, +1 for finishing within par.</summary>
+    private LevelResult BuildResult()
+    {
+        LevelResult r = new LevelResult
+        {
+            LevelIndex = CurrentIndex,
+            Moves = Moves,
+            ParMoves = CurrentLevel.ParMoves,
+            Gems = player.GemCount,
+            TotalGems = CurrentLevel.TotalGems,
+            Coins = player.CoinCount,
+            TotalCoins = CurrentLevel.TotalCoins,
+            HasNextLevel = CurrentIndex + 1 < database.LevelCount
+        };
+
+        // A level with nothing to collect counts as "collected everything".
+        r.CollectedAll = r.Gems >= r.TotalGems && r.Coins >= r.TotalCoins;
+
+        // Par 0 means no par was set on the Level, so the moves star can't be earned.
+        r.UnderPar = r.ParMoves > 0 && r.Moves <= r.ParMoves;
+
+        r.Stars = 1 + (r.CollectedAll ? 1 : 0) + (r.UnderPar ? 1 : 0);
+        return r;
     }
 
     private IEnumerator AdvanceAfterDelay()
